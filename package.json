@@ -1,13 +1,14 @@
 {
   "name": "staging-login-bridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "test": "vitest run",
     "deploy": "wrangler deploy",
-    "deploy:doppler": "doppler run --project ironforged-ci --config prd -- wrangler deploy"
+    "deploy:doppler": "doppler run --project ironforged-ci --config prd -- wrangler deploy",
+    "secrets:doppler": "doppler secrets get DISCORD_CLIENT_SECRET --plain --project staging-login-bridge --config prd | doppler run --project ironforged-ci --config prd -- wrangler secret put DISCORD_CLIENT_SECRET"
   },
   "dependencies": {
     "hono": "^4.6.20",
