@@ -1,6 +1,6 @@
 {
   "name": "staging-login-bridge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "vitest run",
     "deploy": "wrangler deploy",
     "deploy:doppler": "doppler run --project ironforged-ci --config prd -- wrangler deploy",
-    "secrets:doppler": "doppler secrets get DISCORD_CLIENT_SECRET --plain --project staging-login-bridge --config prd | doppler run --project ironforged-ci --config prd -- wrangler secret put DISCORD_CLIENT_SECRET"
+    "secrets:doppler": "doppler secrets download --no-file --format json --project staging-login-bridge --config prd | node scripts/doppler-to-worker.mjs | doppler run --project ironforged-ci --config prd -- wrangler secret bulk"
   },
   "dependencies": {
     "hono": "^4.6.20",

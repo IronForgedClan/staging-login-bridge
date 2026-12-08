@@ -15,6 +15,7 @@ Based on [Erisa/discord-oidc-worker](https://github.com/Erisa/discord-oidc-worke
 | `DISCORD_CLIENT_ID` | var (`wrangler.jsonc`) | Discord application id |
 | `REDIRECT_URL` | var (`wrangler.jsonc`) | `https://ironforged-clan.cloudflareaccess.com/cdn-cgi/access/callback`, also added to the Discord application's redirects |
 | `DISCORD_CLIENT_SECRET` | Worker secret | Discord OAuth2 client secret. Source of truth: Doppler project `staging-login-bridge`, config `prd`; pushed with `npm run secrets:doppler` |
+| `DISCORD_ALLOWED_USERS` | Worker secret | Who may log in: `{[discordId,label],[discordId,label]}`. Only ids count; unset or empty lets nobody in. Same Doppler source |
 | `KV` | KV namespace `staging-login-bridge-keys` | RSA signing key pair, generated on first use |
 
 ## Access settings
@@ -35,5 +36,5 @@ Zero Trust > Settings > Authentication > Add new > OpenID Connect:
 npm install
 npm test
 npm run deploy:doppler   # Doppler project ironforged-ci (Cloudflare token)
-npm run secrets:doppler  # copies DISCORD_CLIENT_SECRET from Doppler staging-login-bridge/prd to the Worker
+npm run secrets:doppler  # copies every secret in Doppler staging-login-bridge/prd to the Worker
 ```

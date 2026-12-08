@@ -32,6 +32,12 @@ async function loadOrGenerateKeyPair(KV) {
 	return keyPair
 }
 
+// DISCORD_ALLOWED_USERS (Worker secret, from Doppler) lists who may log in, as
+// {[discordId,label],[discordId,label]}. Labels are for the humans editing the list; only ids count.
+function parseAllowedUsers(raw) {
+	return new Set([...String(raw ?? '').matchAll(/\[\s*(\d+)\s*,[^\]]*\]/g)].map((m) => m[1]))
+}
+
 const app = new Hono()
 
 app.get('/authorize/email', (c) => {
@@ -77,6 +83,8 @@ app.post('/token', async (c) => {
 	}).then((res) => res.json())
 	// An unverified email must not be accepted as an identity.
 	if (!user.verified) return c.text('Bad request.', 400)
+	// Fails closed: an unset or empty list lets nobody in.
+	if (!parseAllowedUsers(c.env.DISCORD_ALLOWED_USERS).has(user.id)) return c.text('Not allowed.', 403)
 
 	let preferred_username = user.username
 	if (user.discriminator && user.discriminator !== '0') preferred_username += `#${user.discriminator}`

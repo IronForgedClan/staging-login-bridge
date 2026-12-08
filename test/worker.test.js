@@ -1,5 +1,5 @@
 // Checks the bridge's own routes with an in-memory KV; Discord is never called.
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import app from '../src/worker.js'
 
 const CLIENT_ID = '1579740315978440716'
@@ -45,5 +45,34 @@ describe('/jwks.json', () => {
 		expect(first.keys).toHaveLength(1)
 		expect(first.keys[0]).toMatchObject({ alg: 'RS256', kid: 'jwtRS256', kty: 'RSA' })
 		expect(second).toEqual(first)
+	})
+})
+
+describe('/token allowlist', () => {
+	// Discord's token and user endpoints are stubbed; only the allowlist decision is under test.
+	function stubDiscord(id) {
+		vi.stubGlobal('fetch', async (url) => String(url).endsWith('/users/@me')
+			? Response.json({ id, username: 'someone', verified: true, email: 'a@b.c' })
+			: Response.json({ access_token: 't', token_type: 'Bearer' }))
+	}
+	const token = (env) => app.request('/token', { method: 'POST', body: new URLSearchParams({ code: 'c' }) }, env)
+	const list = '{[166201366228762624,yume.ws],[123,other]}'
+	afterEach(() => vi.unstubAllGlobals())
+
+	it('issues an id_token for a listed Discord id', async () => {
+		stubDiscord('166201366228762624')
+		const res = await token({ ...makeEnv(), DISCORD_ALLOWED_USERS: list })
+		expect(res.status).toBe(200)
+		expect((await res.json()).id_token).toBeTypeOf('string')
+	})
+
+	it('refuses an unlisted Discord id', async () => {
+		stubDiscord('999')
+		expect((await token({ ...makeEnv(), DISCORD_ALLOWED_USERS: list })).status).toBe(403)
+	})
+
+	it('refuses everyone when the list is unset', async () => {
+		stubDiscord('166201366228762624')
+		expect((await token(makeEnv())).status).toBe(403)
 	})
 })
