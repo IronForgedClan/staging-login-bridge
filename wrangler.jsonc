@@ -1,0 +1,15 @@
+{
+  // Discord -> OpenID Connect bridge for Cloudflare Access (see README.md).
+  "name": "discord-oidc",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "login-bridge.ironforged.dev", "custom_domain": true }],
+  "vars": {
+    "DISCORD_CLIENT_ID": "1579740315978440716",
+    "REDIRECT_URL": "https://ironforged-clan.cloudflareaccess.com/cdn-cgi/access/callback"
+  },
+  // Holds the RSA signing key pair, generated on first use.
+  "kv_namespaces": [{ "binding": "KV", "id": "452637886f8e4467825d8813f690a6f3" }]
+  // DISCORD_CLIENT_SECRET is a Worker secret, set in the dashboard.
+}

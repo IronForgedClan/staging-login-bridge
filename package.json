@@ -1,0 +1,21 @@
+{
+  "name": "staging-login-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "deploy": "wrangler deploy",
+    "deploy:doppler": "doppler run --project ironforged-ci --config prd -- wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^4.6.20",
+    "jose": "^5.9.6"
+  },
+  "devDependencies": {
+    "vitest": "~3.2.7",
+    "wrangler": "^4.0.0"
+  },
+  "license": "MIT"
+}
