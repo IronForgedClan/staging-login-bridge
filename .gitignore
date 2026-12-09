@@ -1,3 +1,10 @@
 node_modules/
 .wrangler/
 .dev.vars
+
+# AI tool files (agent context lives in the private workspace repo)
+CLAUDE.md
+AGENTS.md
+.claude/
+.cursor/
+.github/copilot-instructions.md

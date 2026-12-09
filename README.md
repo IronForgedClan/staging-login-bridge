@@ -38,3 +38,5 @@ npm test
 npm run deploy:doppler   # Doppler project ironforged-ci (Cloudflare token)
 npm run secrets:doppler  # copies every secret in Doppler staging-login-bridge/prd to the Worker
 ```
+
+Built with AI assistance (Claude Code).
